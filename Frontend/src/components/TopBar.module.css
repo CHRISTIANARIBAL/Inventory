@@ -1,0 +1,127 @@
+.bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 24px;
+  height: 58px;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  height: 100%;
+}
+.tabs a,
+.soon {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  padding: 0 12px;
+  text-decoration: none;
+  color: var(--ink-2);
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+}
+.tabs a:hover {
+  color: var(--ink);
+}
+.tabs a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--action);
+}
+.soon {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  padding: 7px 11px;
+}
+.search:focus-within {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.search input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+}
+
+.themeBtn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  padding: 6px 11px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.themeBtn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.me {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--avatar);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--action);
+}
+
+@media (max-width: 1180px) {
+  .themeBtn span {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .bar {
+    gap: 12px;
+    padding: 0 12px;
+    overflow-x: auto;
+  }
+  .search,
+  .soon,
+  .me,
+  .markText {
+    display: none;
+  }
+  .tabs a {
+    padding: 0 8px;
+  }
+}

@@ -1,0 +1,167 @@
+/* Shared by the Categories and Suppliers pages. */
+.page {
+  max-width: 880px;
+  padding: 22px 24px 48px;
+}
+
+.title {
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 0 0 4px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.intro {
+  margin: 0 0 20px;
+  color: var(--ink-2);
+  max-width: 70ch;
+}
+
+.addForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.addForm label {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+.addForm .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.input {
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--field);
+  padding: 8px 11px;
+  min-width: 260px;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.tableWrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-2);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sunk);
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-2);
+  vertical-align: middle;
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.jacket {
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rowActions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.textBtn {
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  margin-left: 8px;
+  cursor: pointer;
+  color: var(--action);
+  font-weight: 600;
+}
+.dangerText {
+  color: var(--danger);
+}
+
+.countLink {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rowLink {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rowLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.empty {
+  padding: 28px !important;
+  color: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 16px 12px 40px;
+  }
+  .input {
+    min-width: 0;
+    width: 100%;
+  }
+  .addForm > div {
+    flex: 1;
+  }
+}
