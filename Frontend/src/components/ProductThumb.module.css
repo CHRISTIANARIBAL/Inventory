@@ -1,0 +1,36 @@
+.thumb {
+  background: var(--tile);
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  color: var(--icon);
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
+.sm::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--c);
+  z-index: 1;
+}
+
+.lg {
+  width: 100%;
+  height: 170px;
+  border-radius: var(--r-panel);
+}

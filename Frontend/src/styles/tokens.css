@@ -1,0 +1,92 @@
+/* Design tokens — values from the approved mockup (products-v3.html). */
+:root {
+  --page: #EDEFEE;
+  --surface: #FBFBFA;
+  --ink: #22303A;
+  --ink-2: #5B6770;
+  --ink-3: #86919A;
+  --line: #DCE0DF;
+  --line-2: #E8EBEA;
+  --action: #275D8C;
+  --action-hover: #1F4D75;
+  --select: #E6EEF5;
+  --low: #9A5B00;
+  --low-bg: #FBEFD9;
+
+  --sunk: #F4F6F5;
+  --hover: #F5F7F6;
+  --hover-2: #E3E7E6;
+  --tile: #EEF1F0;
+  --field: #FFFFFF;
+  --avatar: #D5DEE6;
+  --icon: #5E6B74;
+  --on-action: #FFFFFF;
+  --ring: rgba(39, 93, 140, 0.15);
+  --danger: #A8321F;
+  /* Button fills: text on them must meet AA (checked in src/test/fixes.test.jsx) */
+  --action-fill: #275D8C;
+  --action-fill-hover: #1F4D75;
+  --danger-fill: #A8321F;
+  --backdrop: rgba(20, 28, 34, 0.45);
+
+  /* Category colours: TIA-598 fiber code (no white/black) */
+  --cat-0: #2366A8; /* blue */
+  --cat-1: #D9731F; /* orange */
+  --cat-2: #2F8452; /* green */
+  --cat-3: #86592E; /* brown */
+  --cat-4: #6E7F8D; /* slate */
+  --cat-5: #7657A6; /* violet */
+  --cat-6: #C0392B; /* red */
+  --cat-7: #C9A100; /* yellow */
+  --cat-8: #C76B8F; /* rose */
+  --cat-9: #2A9BA6; /* aqua */
+
+  --r-control: 7px;
+  --r-panel: 9px;
+  --font: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --page: #1C2227;
+  --surface: #232A30;
+  --ink: #DCE2E5;
+  --ink-2: #A4AFB6;
+  --ink-3: #7C878F;
+  --line: #333D44;
+  --line-2: #2C353B;
+  --action: #4F86B5;
+  --action-hover: #5E93C0;
+  --select: #2B3947;
+  --low: #E2B66A;
+  --low-bg: rgba(226, 182, 106, 0.14);
+
+  --sunk: #1F262B;
+  --hover: #283037;
+  --hover-2: #2A3238;
+  --tile: #2B343A;
+  --field: #1B2126;
+  --avatar: #2F4252;
+  --icon: #A4AFB6;
+  --on-action: #FFFFFF;
+  --ring: rgba(79, 134, 181, 0.3);
+  --danger: #E58A78;
+  --action-fill: #3A6E9C;
+  --action-fill-hover: #33628B;
+  --danger-fill: #B5452F;
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  --cat-0: #4A8BCB;
+  --cat-1: #E08C47;
+  --cat-2: #4FA172;
+  --cat-3: #A87D52;
+  --cat-4: #8D9CA8;
+  --cat-5: #9A80C4;
+  --cat-6: #DE6A5C;
+  --cat-7: #D9BC4A;
+  --cat-8: #D98FAD;
+  --cat-9: #4FB8C2;
+
+  color-scheme: dark;
+}

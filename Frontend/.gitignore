@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules
+dist
+coverage
+.vite
+
+# Local environment overrides (may hold secrets — never commit)
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code / tooling work files (personal, not part of the app)
+.claude
+.superpowers
+
+# Safe to commit: these only set VITE_USE_MOCK, no secrets
+!.env.development
+!.env.test

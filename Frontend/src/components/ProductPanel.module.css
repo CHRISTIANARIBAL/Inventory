@@ -1,0 +1,177 @@
+.photo {
+  position: relative;
+}
+
+.swap {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.swap:focus-within {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.title {
+  font-size: 20px;
+  margin: 16px 0 2px;
+  line-height: 1.2;
+}
+
+.meta {
+  color: var(--ink-2);
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jacket {
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+.general {
+  background: var(--low-bg);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+.field label,
+.label {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--field);
+  padding: 8px 11px;
+  resize: vertical;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+
+.peso {
+  position: relative;
+}
+.peso span {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+}
+.peso .input {
+  padding-left: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  overflow: hidden;
+  background: var(--field);
+  width: max-content;
+}
+.stepper:focus-within {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.stepper button:focus-visible {
+  outline-offset: -2px;
+}
+.stepper button {
+  border: 0;
+  background: var(--sunk);
+  width: 38px;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--ink-2);
+}
+.stepper button:hover {
+  background: var(--hover-2);
+}
+.stepper input {
+  border: 0;
+  width: 70px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  background: transparent;
+  padding: 8px 0;
+}
+
+.profit {
+  background: var(--sunk);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 4px 0 18px;
+}
+.profit strong {
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+.actions :global(.btn) {
+  flex: 1;
+}
+.actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.danger {
+  margin-top: 14px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: var(--danger);
+  font-weight: 600;
+  cursor: pointer;
+}

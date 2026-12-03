@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JUJ-INV-CAD-001 — JUJIEDSO CORPORATION ISP Inventory CAD Wireframe Schematic</title>
+
+  <!-- Google Fonts: Chakra Petch & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --cad-bg: #F7F7F5;
+      --cad-paper: #FFFFFF;
+      --cad-paper-sub: #F0F0EC;
+      --cad-ink: #111111;
+      --cad-ink-sec: #52525B;
+      --cad-ink-muted: #71717A;
+      --cad-grid-minor: rgba(17, 17, 17, 0.055);
+      --cad-grid-major: rgba(17, 17, 17, 0.13);
+      --cad-border: #111111;
+      --cad-border-soft: #A1A1AA;
+      --cad-accent: #111111;
+      --cad-pin-bg: #111111;
+      --cad-pin-fg: #F7F7F5;
+      --cad-hatch: rgba(17, 17, 17, 0.08);
+    }
+
+    body.blueprint-invert {
+      --cad-bg: #0B131E;
+      --cad-paper: #0F1A2A;
+      --cad-paper-sub: #152338;
+      --cad-ink: #E2E8F0;
+      --cad-ink-sec: #94A3B8;
+      --cad-ink-muted: #64748B;
+      --cad-grid-minor: rgba(56, 189, 248, 0.07);
+      --cad-grid-major: rgba(56, 189, 248, 0.16);
+      --cad-border: #E2E8F0;
+      --cad-border-soft: #475569;
+      --cad-accent: #38BDF8;
+      --cad-pin-bg: #38BDF8;
+      --cad-pin-fg: #0B131E;
+      --cad-hatch: rgba(56, 189, 248, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Mono', monospace;
+      background-color: var(--cad-bg);
+      color: var(--cad-ink);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-cad-title {
+      font-family: 'Chakra Petch', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    /* Engineering Drafting Grid */
+    .cad-drafting-field {
+      background-color: var(--cad-bg);
+      background-image:
+        linear-gradient(to right, var(--cad-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--cad-grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--cad-grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--cad-grid-minor) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 16px 16px, 16px 16px;
+    }
+
+    body.hide-layer-grid .cad-drafting-field {
+      background-image: none;
+    }
+
+    body.hide-layer-dimensions .cad-dim-layer {
+      display: none !important;
+    }
+
+    body.hide-layer-pins .cad-pin-btn {
+      display: none !important;
+    }
+
+    body.hide-layer-vectors .cad-vector-layer {
+      display: none !important;
+    }
+
+    /* Wireframe Box Primitives */
+    .wf-box {
+      background-color: var(--cad-paper);
+      border: 1px solid var(--cad-border);
+      position: relative;
+    }
+
+    .wf-box-dashed {
+      background-color: var(--cad-paper);
+      border: 1px dashed var(--cad-border-soft);
+      position: relative;
+    }
+
+    .wf-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 5px,
+        var(--cad-hatch) 5px,
+        var(--cad-hatch) 6px
+      );
+    }
+
+    /* Registration Crosshairs */
+    .wf-box::before,
+    .wf-box::after {
+      content: '+';
+      position: absolute;
+      font-size: 10px;
+      line-height: 1;
+      color: var(--cad-ink-muted);
+      pointer-events: none;
+    }
+    .wf-box::before { top: -6px; left: -4px; }
+    .wf-box::after { bottom: -6px; right: -4px; }
+
+    /* Callout Pin Badge */
+    .cad-pin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 20px;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: 700;
+      background-color: var(--cad-pin-bg);
+      color: var(--cad-pin-fg);
+      border: 1px solid var(--cad-border);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cad-pin-btn:hover,
+    .cad-pin-btn.active-pin {
+      transform: translateY(-1px);
+      box-shadow: 2px 2px 0px var(--cad-accent);
+      outline: 1px solid var(--cad-accent);
+      outline-offset: 2px;
+    }
+
+    /* Dimension Callout Line */
+    .cad-dim-line {
+      display: flex;
+      align-items: center;
+      font-size: 10px;
+      color: var(--cad-ink-sec);
+      user-select: none;
+    }
+    .cad-dim-line::before,
+    .cad-dim-line::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: var(--cad-border-soft);
+    }
+    .cad-dim-line span {
+      padding: 0 8px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Crisp Table Borders */
+    .cad-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .cad-table th,
+    .cad-table td {
+      border: 1px solid var(--cad-border-soft);
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+    .cad-table th {
+      background-color: var(--cad-paper-sub);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Inputs inside Wireframes */
+    .cad-input {
+      background-color: var(--cad-paper);
+      border: 1px solid var(--cad-border);
+      color: var(--cad-ink);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 4px 7px;
+      outline: none;
+    }
+    .cad-input:focus {
+      box-shadow: 2px 2px 0px var(--cad-accent);
+      border-color: var(--cad-accent);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--cad-bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--cad-border-soft);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFF !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- TOP CAD WORKSTATION TOOLBAR                                             -->
+  <!-- ======================================================================= -->
+  <header class="no-print border-b border-[var(--cad-border)] bg-[var(--cad-paper)] sticky top-0 z-40">
+    <!-- Row 1: CAD Workstation Header & Layer / Theme / Zoom Controls -->
+    <div class="px-4 py-2.5 border-b border-[var(--cad-border-soft)] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Monochrome Geometric CAD Emblem -->
+        <svg width="30" height="30" viewBox="0 0 40 40" fill="none" class="shrink-0">
+          <rect x="1" y="1" width="38" height="38" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M20 5L35 20L20 35L5 20L20 5Z" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 20H28M20 12V28" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="20" cy="20" r="3" fill="currentColor"/>
+        </svg>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-cad-title font-bold text-sm uppercase tracking-wider">JUJIEDSO CORP // ISP INVENTORY CAD WIREFRAME</span>
+            <span class="text-[10px] px-1.5 py-0.5 border border-[var(--cad-border)] font-bold">DWG: JUJ-INV-CAD-001</span>
+          </div>
+          <div class="text-[10px] text-[var(--cad-ink-sec)]">
+            SITE: M. RANILLO ST., PUROK CALUBI, POBLACION, AURORA, ZDS 7020 | (+63) 915 | official@jujiedso.com
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer Toggles, Zoom, Blueprint Invert, Export -->
+      <div class="flex items-center gap-2 flex-wrap text-[10px]">
+        <!-- Layer Visibility Controls -->
+        <div class="flex items-center border border-[var(--cad-border)] divide-x divide-[var(--cad-border-soft)] bg-[var(--cad-paper-sub)]">
+          <span class="px-2 py-1 font-bold text-[var(--cad-ink-sec)]">LAYERS:</span>
+          <button onclick="toggleLayer('grid', this)" class="px-2 py-1 font-bold bg-[var(--cad-ink)] text-[var(--cad-paper)]" title="Toggle Drafting Grid">L1:GRID</button>
+          <button onclick="toggleLayer('dimensions', this)" class="px-2 py-1 font-bold bg-[var(--cad-ink)] text-[var(--cad-paper)]" title="Toggle Dimension Lines">L2:DIM</button>
+          <button onclick="toggleLayer('pins', this)" class="px-2 py-1 font-bold bg-[var(--cad-ink)] text-[var(--cad-paper)]" title="Toggle Callout Pins">L3:PINS</button>
+          <button onclick="toggleLayer('vectors', this)" class="px-2 py-1 font-bold bg-[var(--cad-ink)] text-[var(--cad-paper)]" title="Toggle Flow Vectors">L4:VEC</button>
+        </div>
+
+        <!-- Zoom Controls -->
+        <div class="flex items-center border border-[var(--cad-border)] divide-x divide-[var(--cad-border-soft)] bg-[var(--cad-paper-sub)]">
+          <span class="px-2 py-1 font-bold text-[var(--cad-ink-sec)]">ZOOM:</span>
+          <button onclick="setCanvasZoom(0.85, this)" class="zoom-btn px-2 py-1 hover:bg-[var(--cad-paper)]">85%</button>
+          <button onclick="setCanvasZoom(1, this)" class="zoom-btn px-2 py-1 font-bold bg-[var(--cad-ink)] text-[var(--cad-paper)]">100%</button>
+          <button onclick="setCanvasZoom(1.1, this)" class="zoom-btn px-2 py-1 hover:bg-[var(--cad-paper)]">110%</button>
+        </div>
+
+        <!-- Blueprint Invert Toggle -->
+        <button id="btn-blueprint-invert" onclick="toggleBlueprintInvert()" class="px-2.5 py-1 border border-[var(--cad-border)] font-bold hover:bg-[var(--cad-paper-sub)] flex items-center gap-1.5">
+          <i data-lucide="contrast" class="w-3.5 h-3.5"></i>
+          <span>BLUEPRINT INVERT</span>
+        </button>
+
+        <!-- Export Spec JSON -->
+        <button onclick="openExportModal()" class="px-2.5 py-1 border border-[var(--cad-border)] bg-[var(--cad-ink)] text-[var(--cad-paper)] font-bold hover:opacity-90 flex items-center gap-1.5">
+          <i data-lucide="file-code" class="w-3.5 h-3.5"></i>
+          <span>EXPORT SPEC JSON</span>
+        </button>
+
+        <!-- Toggle Spec Inspector -->
+        <button onclick="toggleInspector()" class="px-2.5 py-1 border border-[var(--cad-border)] font-bold hover:bg-[var(--cad-paper-sub)] flex items-center gap-1">
+          <i data-lucide="panel-right" class="w-3.5 h-3.5"></i>
+          <span id="inspector-toggle-label">INSPECTOR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: 5 CAD Drawing Sheet Tabs -->
+    <nav class="px-4 py-1.5 bg-[var(--cad-paper-sub)] flex items-center gap-1.5 overflow-x-auto text-[11px]" aria-label="CAD Sheets">
+      <button onclick="switchSheet('sheet01')" id="tab-sheet01" class="sheet-tab px-3 py-1.5 border border-[var(--cad-border)] bg-[var(--cad-ink)] text-[var(--cad-paper)] font-bold whitespace-nowrap">
+        [SHEET 01] MASTER SYSTEM &amp; PO-TO-STOCK FLOW
+      </button>
+      <button onclick="switchSheet('sheet02')" id="tab-sheet02" class="sheet-tab px-3 py-1.5 border border-[var(--cad-border-soft)] bg-[var(--cad-paper)] text-[var(--cad-ink)] font-semibold hover:border-[var(--cad-border)] whitespace-nowrap">
+        [SHEET 02] RECEIPT INGESTION &amp; PO PARSER WIREFRAME
+      </button>
+      <button onclick="switchSheet('sheet03')" id="tab-sheet03" class="sheet-tab px-3 py-1.5 border border-[var(--cad-border-soft)] bg-[var(--cad-paper)] text-[var(--cad-ink)] font-semibold hover:border-[var(--cad-border)] whitespace-nowrap">
+        [SHEET 03] 4-CLASS ISP WAREHOUSE LEDGER WIREFRAME
+      </button>
+      <button onclick="switchSheet('sheet04')" id="tab-sheet04" class="sheet-tab px-3 py-1.5 border border-[var(--cad-border-soft)] bg-[var(--cad-paper)] text-[var(--cad-ink)] font-semibold hover:border-[var(--cad-border)] whitespace-nowrap">
+        [SHEET 04] FIELD VAN DISPATCH &amp; PROVISIONING WIREFRAME
+      </button>
+      <button onclick="switchSheet('sheet05')" id="tab-sheet05" class="sheet-tab px-3 py-1.5 border border-[var(--cad-border-soft)] bg-[var(--cad-paper)] text-[var(--cad-ink)] font-semibold hover:border-[var(--cad-border)] whitespace-nowrap">
+        [SHEET 05] DATABASE ERD &amp; SCHEMA BLUEPRINT
+      </button>
+    </nav>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN WORKSPACE: DRAFTING CANVAS (LEFT) + CAD SPEC INSPECTOR (RIGHT)     -->
+  <!-- ======================================================================= -->
+  <div class="flex-1 flex flex-col lg:flex-row min-w-0">
+
+    <!-- DRAFTING CANVAS AREA -->
+    <main class="flex-1 cad-drafting-field p-4 sm:p-6 overflow-x-auto">
+      <div id="cad-zoom-wrapper" style="transform-origin: top left; transition: transform 0.15s ease;" class="max-w-[1440px] mx-auto space-y-6">
+
+        <!-- Outer Viewport Dimension Line -->
+        <div class="cad-dim-layer cad-dim-line">
+          <span>|&lt;-------------------- MASTER VIEWPORT FRAME: 1440PX (12-COLUMN FLUID GRID / 24PX GUTTER) --------------------&gt;|</span>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- SHEET 01: MASTER SYSTEM & PO-TO-STOCK FLOW                          -->
+        <!-- =================================================================== -->
+        <section id="sheet01" class="cad-sheet space-y-6">
+          <div class="wf-box p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-5 border-b border-[var(--cad-border)]">
+              <div>
+                <div class="text-[10px] text-[var(--cad-ink-sec)]">DWG SHEET 01 // ARCHITECTURAL BLOCK SCHEMATIC</div>
+                <h1 class="font-cad-title font-bold text-lg sm:text-xl uppercase">END-TO-END ISP PROCUREMENT, RECEIPT INGESTION &amp; ASSET LIFECYCLE</h1>
+              </div>
+              <div class="text-[10px] border border-[var(--cad-border)] px-2.5 py-1 bg-[var(--cad-paper-sub)]">
+                CLICK ANY PIN <span class="font-bold">[01]–[07]</span> TO INSPECT DATA CONTRACT
+              </div>
+            </div>
+
+            <!-- Interactive PO Syntax Decoder Strip inside Sheet 01 -->
+            <div class="wf-box-dashed p-3.5 mb-6 bg-[var(--cad-paper-sub)]">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="text-[10px] font-bold uppercase text-[var(--cad-ink-sec)]">DETERMINISTIC PO SYNTAX ENGINE (LIVE TESTER)</div>
+                  <div class="text-xs mt-0.5">FORMAT: <span class="font-bold">JUJ-[yyyymm]-[vendorcode][distributorcode]-[order#]</span> <span class="text-[var(--cad-ink-sec)]">(Sample: JUJ-202605-11-001)</span></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                  <label class="flex items-center gap-1">YYYYMM:
+                    <input id="s1-ym" type="text" value="202611" maxlength="6" oninput="syncPOBuilders('s1')" class="cad-input w-16 text-center font-bold" />
+                  </label>
+                  <label class="flex items-center gap-1">VC:
+                    <select id="s1-vc" onchange="syncPOBuilders('s1')" class="cad-input font-bold"></select>
+                  </label>
+                  <label class="flex items-center gap-1">DC:
+                    <select id="s1-dc" onchange="syncPOBuilders('s1')" class="cad-input font-bold"></select>
+                  </label>
+                  <label class="flex items-center gap-1">ORD#:
+                    <input id="s1-ord" type="text" value="001" maxlength="4" oninput="syncPOBuilders('s1')" class="cad-input w-14 text-center font-bold" />
+                  </label>
+                  <div class="px-2.5 py-1 border border-[var(--cad-border)] bg-[var(--cad-paper)] font-bold">
+                    OUT: <span id="s1-po-out">JUJ-202611-12001</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ORTHOGONAL FLOWCHART DIAGRAM (7 STAGES) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
+              <!-- Node [01] -->
+              <div class="wf-box p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="inspectPin('01', this)" class="cad-pin-btn active-pin">[01]</button>
+                    <span class="text-[10px] text-[var(--cad-ink-sec)]">INPUT MODULE</span>
+                  </div>
+                  <h3 class="font-cad-title font-bold text-sm uppercase">PO &amp; Receipt Ingestion</h3>
+                  <p class="text-[11px] text-[var(--cad-ink-sec)] mt-1.5 leading-relaxed">
+                    Captures vendor invoice lines, VAT-INC totals (₱9,240.00), shipping/others, and maps PO header metadata.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-[var(--cad-border-soft)] text-[10px]">
+                  PAYLOAD: <code>po_number, items[], vat_inc</code>
+                </div>
+              </div>
+
+              <!-- Node [02] -->
+              <div class="wf-box p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="inspectPin('02', this)" class="cad-pin-btn">[02]</button>
+                    <span class="text-[10px] text-[var(--cad-ink-sec)]">PARSER / LUT</span>
+                  </div>
+                  <h3 class="font-cad-title font-bold text-sm uppercase">Code Registry &amp; Syntax Parser</h3>
+                  <p class="text-[11px] text-[var(--cad-ink-sec)] mt-1.5 leading-relaxed">
+                    Resolves numeric Vendor Code (1=TP-Link) &amp; Distributor Code (1=CVS, 2=Ardent) into unique PO ID.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-[var(--cad-border-soft)] text-[10px]">
+                  KEY: <code>JUJ-202611-[1][2]-001</code>
+                </div>
+              </div>
+
+              <!-- Node [03] -->
+              <div class="wf-box p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="inspectPin('03', this)" class="cad-pin-btn">[03]</button>
+                    <span class="text-[10px] text-[var(--cad-ink-sec)]">CLASSIFIER</span>
+                  </div>
+                  <h3 class="font-cad-title font-bold text-sm uppercase">4-Way ISP Asset Router</h3>
+                  <p class="text-[11px] text-[var(--cad-ink-sec)] mt-1.5 leading-relaxed">
+                    Routes line items by SKU type: (A) Serialized CPE MAC/SN, (B) Metered Fiber Drums, (C) Bulk OSP, (D) NOC Core.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-[var(--cad-border-soft)] text-[10px]">
+                  GATE: <code>REQUIRE_MAC_SCAN == TRUE</code>
+                </div>
+              </div>
+
+              <!-- Node [04] -->
+              <div class="wf-box p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="inspectPin('04', this)" class="cad-pin-btn">[04]</button>
+                    <span class="text-[10px] text-[var(--cad-ink-sec)]">STORAGE / NOC</span>
+                  </div>
+                  <h3 class="font-cad-title font-bold text-sm uppercase">Aurora Main Warehouse Vault</h3>
+                  <p class="text-[11px] text-[var(--cad-ink-sec)] mt-1.5 leading-relaxed">
+                    Central stock at M. Ranillo St., Purok Calubi. Tracks bin locations, drum meterage, and par levels.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-[var(--cad-border-soft)] text-[10px]">
+                  STATE: <code>custody = 'IN_STOCK'</code>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vector Connector Bridge Row -->
+            <div class="cad-vector-layer my-3 py-2 px-4 border-y border-dashed border-[var(--cad-border-soft)] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--cad-ink-sec)]">
+              <span>VECTOR V1: [01] ──(JSON_PO)──&gt; [02]</span>
+              <span>VECTOR V2: [02] ──(VALIDATED_PO)──&gt; [03]</span>
+              <span>VECTOR V3: [03] ──(SERIAL_BATCH)──&gt; [04]</span>
+              <span>VECTOR V4: [04] ──(TRUCK_MANIFEST)──&gt; [05]</span>
+            </div>
+
+            <!-- Bottom Row of Flowchart: [05], [06], [07] + Operational Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+              <!-- Node [05] -->
+              <div class="wf-box p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="inspectPin('05', this)" class="cad-pin-btn">[05]</button>
+                    <span class="text-[10px] text-[var(--cad-ink-sec)]">CUSTODY TRANSFER</span>
+                  </div>
+                  <h3 class="font-cad-title font-bold text-sm uppercase">Field Tech Van Custody</h3>
+                  <p class="text-[11px] text-[var(--cad-ink-sec)] mt-1.5 leading-relaxed">
+                    Splicing &amp; installation crews sign out ONTs, drop cable spools, and SC/APC connectors per barangay dispatch.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-[var(--cad-border-soft)] text-[10px]">
+                  STATE: <code>custody = 'TECH_VAN_01'</code>
+                </div>
+              </div>
+
+              <!-- Node [06] -->
+              <div class="wf-box p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="inspectPin('06', this)" class="cad-pin-btn">[06]</button>
+                    <span class="text-[10px] text-[var(--cad-ink-sec)]">PROVISIONING</span>
+                  </div>
+                  <h3 class="font-cad-title font-bold text-sm uppercase">Subscriber ONT / Drop Activation</h3>
+                  <p class="text-[11px] text-[var(--cad-ink-sec)] mt-1.5 leading-relaxed">
+                    Binds ONT MAC/SN to Subscriber PPPoE ID, NAP port, optical RX dBm (-18.4 dBm), and deducts drop meters.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-[var(--cad-border-soft)] text-[10px]">
+                  STATE: <code>custody = 'DEPLOYED'</code>
+                </div>
+              </div>
+
+              <!-- Node [07] -->
+              <div class="wf-box p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="inspectPin('07', this)" class="cad-pin-btn">[07]</button>
+                    <span class="text-[10px] text-[var(--cad-ink-sec)]">CLOSED-LOOP</span>
+                  </div>
+                  <h3 class="font-cad-title font-bold text-sm uppercase">Low-Stock Auto-PO &amp; RMA Loop</h3>
+                  <p class="text-[11px] text-[var(--cad-ink-sec)] mt-1.5 leading-relaxed">
+                    Par-level breach drafts next sequential PO via [02]; defective CPEs open RMA tickets to Ardent/CVS.
+                  </p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-[var(--cad-border-soft)] text-[10px]">
+                  LOOP: <code>[07] ──(DRAFT_PO)──&gt; [01]</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SHEET 02: RECEIPT INGESTION & PO PARSER WIREFRAME                   -->
+        <!-- =================================================================== -->
+        <section id="sheet02" class="cad-sheet hidden space-y-6">
+          <div class="cad-dim-layer cad-dim-line">
+            <span>|&lt;--------- LEFT PANEL: 8 COLS (66.6% WIDTH) — PURCHASE ORDER LEDGER ---------&gt;|&lt;--- RIGHT PANEL: 4 COLS (33.3%) ---&gt;|</span>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- LEFT 8 COLS: LOW-FIDELITY WIREFRAME OF EXACT JUJIEDSO RECEIPT -->
+            <div class="xl:col-span-8 wf-box p-4 sm:p-5">
+              <div class="flex items-center justify-between pb-2.5 mb-4 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('08', this)" class="cad-pin-btn">[08]</button>
+                  <span class="font-cad-title font-bold text-sm uppercase">WIREFRAME COMPONENT: PURCHASE ORDER / RECEIPT SHEET</span>
+                </div>
+                <span class="text-[10px] text-[var(--cad-ink-sec)]">REF: IMAGE_E65D8A.PNG</span>
+              </div>
+
+              <!-- Top Solid Rule matching red bar in receipt -->
+              <div class="h-2.5 bg-[var(--cad-ink)] w-full mb-3"></div>
+
+              <div class="overflow-x-auto">
+                <table class="cad-table min-w-[640px]">
+                  <tr>
+                    <td colspan="3" class="w-1/2 py-4 px-3">
+                      <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 border border-[var(--cad-border)] wf-hatch flex items-center justify-center font-bold text-xs">
+                          LOGO
+                        </div>
+                        <div>
+                          <div class="font-cad-title font-bold text-xl leading-none">JUJIEDSO</div>
+                          <div class="text-[10px] tracking-[0.28em] mt-1">CORPORATION</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td colspan="3" class="w-1/2 py-4 px-3 text-right align-middle">
+                      <div class="font-cad-title font-bold text-2xl sm:text-3xl uppercase">Purchase Order</div>
+                      <div class="text-[10px] text-[var(--cad-ink-sec)]">[HEADING_H1 // 28PX BOLD]</div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="3">M. Ranillo St., Purok Calubi, Poblacion</td>
+                    <td class="font-bold text-right">Date</td>
+                    <td colspan="2" class="text-right font-bold">11/4/2026</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3">Aurora, Zamboanga del Sur, 7020</td>
+                    <td class="font-bold text-right">P.O. number</td>
+                    <td colspan="2" class="text-right font-bold" id="s2-receipt-po">JUJ-202611-12001</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3">(+63) 915</td>
+                    <td colspan="3" class="wf-hatch"></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="font-bold bg-[var(--cad-paper-sub)]">Vendor/Distributor</td>
+                    <td colspan="3" class="font-bold bg-[var(--cad-paper-sub)]">Ship to</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="font-bold" id="s2-dist-name">Ardent Network Inc.</td>
+                    <td colspan="3" class="font-bold">JUJIEDSO CORPORATION</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" id="s2-dist-addr1">Lot 3F, Whse. #12, Mandaue North Central,</td>
+                    <td colspan="3">M.Ranillo St., Purok Calubi, Poblacion</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" id="s2-dist-addr2">Cabancaln, Mandaue City, Cebu, 6014</td>
+                    <td colspan="3">Aurora, Zamboanga del Sur, 7020</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"></td>
+                    <td colspan="3">(+63) 9</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"></td>
+                    <td colspan="3">official@jujiedso.com</td>
+                  </tr>
+                  <tr>
+                    <th class="text-left w-14">Item #</th>
+                    <th colspan="2" class="text-left">Description</th>
+                    <th class="text-right w-16">Qty</th>
+                    <th class="text-right w-28">Unit price</th>
+                    <th class="text-right w-32">Total price</th>
+                  </tr>
+                  <tr>
+                    <td>1</td>
+                    <td colspan="2" class="font-bold">Tapo C246D <span class="text-[10px] font-normal text-[var(--cad-ink-sec)]">[SKU_SERIALIZED_CPE]</span></td>
+                    <td class="text-right font-bold">3</td>
+                    <td class="text-right">₱3,080.00</td>
+                    <td class="text-right font-bold">₱9,240.00</td>
+                  </tr>
+                  <tr>
+                    <td class="text-[var(--cad-ink-muted)]">2</td>
+                    <td colspan="2" class="text-[var(--cad-ink-muted)] italic">[EMPTY_LINE_SLOT // + ADD ITEM ROW]</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" rowspan="4" class="align-top text-[10px] text-[var(--cad-ink-sec)]">
+                      [AUDIT_BLOCK]: PO syntax enforced by lookup matrix [09]. Unit price &times; Qty auto-calculates line total and VAT-INC sum.
+                    </td>
+                    <td colspan="2" class="text-right font-bold">Total</td>
+                    <td class="text-right font-bold">₱9,240.00</td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" class="text-right font-bold">Shipping &amp; handling</td>
+                    <td class="text-right">0.00</td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" class="text-right font-bold border-2 border-[var(--cad-border)]">Others</td>
+                    <td class="text-right">0.00</td>
+                  </tr>
+                  <tr class="bg-[var(--cad-paper-sub)]">
+                    <td colspan="2" class="text-right font-bold">TOTAL VAT-INC</td>
+                    <td class="text-right font-bold text-xs">₱9,240.00</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- RIGHT 4 COLS: CODE REGISTRY & RECEIVE/SERIALIZE INTAKE DRAWER -->
+            <div class="xl:col-span-4 space-y-5">
+              <!-- Vendor / Distributor Code Lookup Matrix -->
+              <div class="wf-box p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2">
+                    <button onclick="inspectPin('09', this)" class="cad-pin-btn">[09]</button>
+                    <h3 class="font-cad-title font-bold text-xs uppercase">VENDOR &amp; DISTRIBUTOR CODE MATRIX</h3>
+                  </div>
+                  <span class="text-[10px] text-[var(--cad-ink-sec)]">SHEET 2</span>
+                </div>
+
+                <div class="p-2.5 border border-dashed border-[var(--cad-border)] bg-[var(--cad-paper-sub)] text-[10px] mb-3">
+                  <div class="font-bold">RULE: JUJ-[yyyymm]-[vc][dc]-[order#]</div>
+                  <div>SAMPLE: JUJ-202605-11-001</div>
+                </div>
+
+                <table class="cad-table mb-3">
+                  <thead>
+                    <tr>
+                      <th class="w-10 text-center">VC</th>
+                      <th>Vendor Code</th>
+                      <th class="w-10 text-center">DC</th>
+                      <th>Distributor Code</th>
+                    </tr>
+                  </thead>
+                  <tbody id="s2-code-matrix-tbody">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                  <label>VC SELECT:
+                    <select id="s2-vc" onchange="syncPOBuilders('s2')" class="cad-input w-full mt-0.5 font-bold"></select>
+                  </label>
+                  <label>DC SELECT:
+                    <select id="s2-dc" onchange="syncPOBuilders('s2')" class="cad-input w-full mt-0.5 font-bold"></select>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Receive & Serialize Units Intake Wireframe -->
+              <div class="wf-box p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2">
+                    <button onclick="inspectPin('10', this)" class="cad-pin-btn">[10]</button>
+                    <h3 class="font-cad-title font-bold text-xs uppercase">RECEIVE &amp; SERIALIZE DRAWER (3x TAPO C246D)</h3>
+                  </div>
+                </div>
+                <p class="text-[10px] text-[var(--cad-ink-sec)] mb-3">
+                  Mandatory barcode scan / input slots before stock increment:
+                </p>
+
+                <div class="space-y-2.5 text-[10px]">
+                  <div class="p-2 border border-[var(--cad-border-soft)] bg-[var(--cad-paper-sub)]">
+                    <div class="font-bold mb-1">UNIT 01/03 — Tapo C246D</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <input type="text" value="B0:BE:76:C2:46:01" class="cad-input w-full" aria-label="Unit 1 MAC" />
+                      <input type="text" value="SN-TP246D-001" class="cad-input w-full" aria-label="Unit 1 SN" />
+                    </div>
+                  </div>
+                  <div class="p-2 border border-[var(--cad-border-soft)] bg-[var(--cad-paper-sub)]">
+                    <div class="font-bold mb-1">UNIT 02/03 — Tapo C246D</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <input type="text" value="B0:BE:76:C2:46:02" class="cad-input w-full" aria-label="Unit 2 MAC" />
+                      <input type="text" value="SN-TP246D-002" class="cad-input w-full" aria-label="Unit 2 SN" />
+                    </div>
+                  </div>
+                  <div class="p-2 border border-[var(--cad-border-soft)] bg-[var(--cad-paper-sub)]">
+                    <div class="font-bold mb-1">UNIT 03/03 — Tapo C246D</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <input type="text" value="B0:BE:76:C2:46:03" class="cad-input w-full" aria-label="Unit 3 MAC" />
+                      <input type="text" value="SN-TP246D-003" class="cad-input w-full" aria-label="Unit 3 SN" />
+                    </div>
+                  </div>
+                </div>
+
+                <button onclick="simulateCADCommit()" class="mt-3 w-full py-2 border border-[var(--cad-border)] bg-[var(--cad-ink)] text-[var(--cad-paper)] font-bold text-[11px] uppercase hover:opacity-90">
+                  [ACTION: COMMIT_3_SERIALIZED_UNITS]
+                </button>
+                <div id="s2-commit-feedback" class="hidden mt-2 p-2 border border-[var(--cad-border)] text-[10px] font-bold">
+                  &gt; ACK: 3x Tapo C246D pushed to Sheet 03 Class 01 Ledger.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SHEET 03: 4-CLASS ISP WAREHOUSE LEDGER WIREFRAME                    -->
+        <!-- =================================================================== -->
+        <section id="sheet03" class="cad-sheet hidden space-y-6">
+          <div class="cad-dim-layer cad-dim-line">
+            <span>|&lt;-------------------- POLYMORPHIC ISP WAREHOUSE LEDGER (4 ASSET CLASSES / AURORA CENTRAL HUB) --------------------&gt;|</span>
+          </div>
+
+          <!-- Class 1 & Class 2 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Class 1: Serialized CPE & Devices -->
+            <div class="lg:col-span-7 wf-box p-4">
+              <div class="flex items-center justify-between pb-2 mb-3 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('11', this)" class="cad-pin-btn">[11]</button>
+                  <h3 class="font-cad-title font-bold text-xs uppercase">CLASS 01: SERIALIZED CPE &amp; SUBSCRIBER DEVICES</h3>
+                </div>
+                <span class="text-[10px]">UNIT: EACH (MAC + S/N)</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="cad-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>MAC Address</th>
+                      <th>Serial #</th>
+                      <th>PO #</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="s3-cpe-tbody">
+                    <tr>
+                      <td class="font-bold">Tapo C246D</td>
+                      <td>B0:BE:76:C2:46:01</td>
+                      <td>SN-TP246D-001</td>
+                      <td>JUJ-202611-12001</td>
+                      <td><span class="px-1.5 py-0.5 border border-[var(--cad-border)] font-bold">IN_STOCK</span></td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">Huawei EG8145V5 ONT</td>
+                      <td>48:57:02:64:B1:08</td>
+                      <td>HWTC9A814501</td>
+                      <td>JUJ-202610-21004</td>
+                      <td><span class="px-1.5 py-0.5 border border-[var(--cad-border)] font-bold">IN_STOCK</span></td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">ZTE F670L GPON ONT</td>
+                      <td>84:74:2A:19:C4:20</td>
+                      <td>ZTEGC8812041</td>
+                      <td>JUJ-202610-32002</td>
+                      <td><span class="px-1.5 py-0.5 border border-dashed border-[var(--cad-border)]">VAN_01</span></td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">TP-Link Archer AX23</td>
+                      <td>5C:A6:E6:7F:12:90</td>
+                      <td>22681A900412</td>
+                      <td>JUJ-202609-12007</td>
+                      <td><span class="px-1.5 py-0.5 wf-hatch border border-[var(--cad-border)]">DEPLOYED</span></td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">TP-Link CPE510 5GHz</td>
+                      <td>98:DA:C4:3B:88:11</td>
+                      <td>22651C880119</td>
+                      <td>JUJ-202608-11003</td>
+                      <td><span class="px-1.5 py-0.5 bg-[var(--cad-ink)] text-[var(--cad-paper)] font-bold">RMA</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Class 2: Metered Fiber Optic Reels -->
+            <div class="lg:col-span-5 wf-box p-4">
+              <div class="flex items-center justify-between pb-2 mb-3 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('12', this)" class="cad-pin-btn">[12]</button>
+                  <h3 class="font-cad-title font-bold text-xs uppercase">CLASS 02: METERED FIBER OPTIC REELS</h3>
+                </div>
+                <span class="text-[10px]">UNIT: METERS (m)</span>
+              </div>
+
+              <div class="space-y-3 text-[11px]">
+                <div class="p-3 border border-[var(--cad-border)] bg-[var(--cad-paper-sub)]">
+                  <div class="flex justify-between font-bold">
+                    <span>DRUM: REEL-AUR-04 (1C FTTH Drop)</span>
+                    <span id="reel-04-label">680m / 1000m</span>
+                  </div>
+                  <div class="w-full h-3 border border-[var(--cad-border)] bg-[var(--cad-paper)] mt-1.5">
+                    <div id="reel-04-bar" class="h-full bg-[var(--cad-ink)]" style="width: 68%"></div>
+                  </div>
+                </div>
+
+                <div class="p-3 border border-[var(--cad-border)] bg-[var(--cad-paper-sub)]">
+                  <div class="flex justify-between font-bold">
+                    <span>DRUM: REEL-TRK-02 (24C ADSS Trunk)</span>
+                    <span>1080m / 2000m</span>
+                  </div>
+                  <div class="w-full h-3 border border-[var(--cad-border)] bg-[var(--cad-paper)] mt-1.5">
+                    <div class="h-full wf-hatch border-r border-[var(--cad-border)]" style="width: 54%"></div>
+                  </div>
+                </div>
+
+                <!-- Interactive LOG CUT Calculator Wireframe -->
+                <div class="p-3 border border-dashed border-[var(--cad-border)]">
+                  <div class="text-[10px] font-bold uppercase mb-1.5">[WIREFRAME WIDGET: LOG_CABLE_CUT]</div>
+                  <div class="flex items-center gap-2">
+                    <input id="s3-cut-input" type="number" value="85" min="1" max="680" class="cad-input w-20 text-right font-bold" />
+                    <span class="text-[10px]">meters</span>
+                    <button onclick="logWireframeCableCut()" class="px-2.5 py-1 border border-[var(--cad-border)] bg-[var(--cad-ink)] text-[var(--cad-paper)] text-[10px] font-bold">
+                      LOG CUT
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Class 3 & Class 4 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Class 3: Passive & OSP Hardware -->
+            <div class="lg:col-span-6 wf-box p-4">
+              <div class="flex items-center justify-between pb-2 mb-3 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('13', this)" class="cad-pin-btn">[13]</button>
+                  <h3 class="font-cad-title font-bold text-xs uppercase">CLASS 03: PASSIVE &amp; OSP HARDWARE</h3>
+                </div>
+                <span class="text-[10px]">UNIT: BULK / PAR LEVEL</span>
+              </div>
+              <table class="cad-table">
+                <thead>
+                  <tr>
+                    <th>SKU / Bin</th>
+                    <th>Description</th>
+                    <th class="text-right">Stock</th>
+                    <th class="text-right">Par</th>
+                    <th>Flag</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>PAS-NAP-16 [A1]</td>
+                    <td>16-Port NAP Box w/ 1:16 PLC Splitter</td>
+                    <td class="text-right font-bold">14</td>
+                    <td class="text-right">10</td>
+                    <td>OK</td>
+                  </tr>
+                  <tr class="wf-hatch">
+                    <td>PAS-NAP-08 [A2]</td>
+                    <td>8-Port NAP Box w/ 1:8 PLC Splitter</td>
+                    <td class="text-right font-bold">4</td>
+                    <td class="text-right">12</td>
+                    <td class="font-bold">[REORDER]</td>
+                  </tr>
+                  <tr class="wf-hatch">
+                    <td>PAS-CON-SC [B4]</td>
+                    <td>SC/APC Field Fast Connector (pcs)</td>
+                    <td class="text-right font-bold">45</td>
+                    <td class="text-right">150</td>
+                    <td class="font-bold">[REORDER]</td>
+                  </tr>
+                  <tr>
+                    <td>PAS-PTC-03 [B6]</td>
+                    <td>SC/APC Simplex Patch Cord (3m)</td>
+                    <td class="text-right font-bold">62</td>
+                    <td class="text-right">30</td>
+                    <td>OK</td>
+                  </tr>
+                  <tr>
+                    <td>PAS-SLV-60 [B5]</td>
+                    <td>60mm Fusion Splice Sleeves (100/pk)</td>
+                    <td class="text-right font-bold">18</td>
+                    <td class="text-right">10</td>
+                    <td>OK</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Class 4: Headend / NOC Core Gear -->
+            <div class="lg:col-span-6 wf-box p-4">
+              <div class="flex items-center justify-between pb-2 mb-3 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('14', this)" class="cad-pin-btn">[14]</button>
+                  <h3 class="font-cad-title font-bold text-xs uppercase">CLASS 04: HEADEND / NOC CORE GEAR</h3>
+                </div>
+                <span class="text-[10px]">AURORA POP RACK 01–03</span>
+              </div>
+              <table class="cad-table">
+                <thead>
+                  <tr>
+                    <th>Asset Tag</th>
+                    <th>NOC Core Equipment</th>
+                    <th class="text-right">Qty</th>
+                    <th>Rack Slot</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-bold">NOC-OLT-01</td>
+                    <td>8-Port GPON OLT Chassis + C++ SFP</td>
+                    <td class="text-right font-bold">1</td>
+                    <td>RACK-01-U04</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">NOC-RTR-01</td>
+                    <td>MikroTik CCR2116-12G-4S+ Core Router</td>
+                    <td class="text-right font-bold">2</td>
+                    <td>RACK-01-U02</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">NOC-SFP-10G</td>
+                    <td>10G SFP+ LR 1310nm Optical Transceiver</td>
+                    <td class="text-right font-bold">6</td>
+                    <td>ESD-BIN-01</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">NOC-BAT-48</td>
+                    <td>48V 100Ah LiFePO4 Rectifier Battery</td>
+                    <td class="text-right font-bold">2</td>
+                    <td>PWR-BAY-A</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SHEET 04: FIELD VAN DISPATCH & PROVISIONING WIREFRAME               -->
+        <!-- =================================================================== -->
+        <section id="sheet04" class="cad-sheet hidden space-y-6">
+          <div class="cad-dim-layer cad-dim-line">
+            <span>|&lt;-------------------- FIELD CUSTODY, SUBSCRIBER ACTIVATION TICKET &amp; RMA REVERSE LOGISTICS --------------------&gt;|</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Technician Truck Stock Manifest (4 Cols) -->
+            <div class="lg:col-span-4 wf-box p-4 space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('15', this)" class="cad-pin-btn">[15]</button>
+                  <h3 class="font-cad-title font-bold text-xs uppercase">TECH TRUCK MANIFEST</h3>
+                </div>
+                <span class="text-[10px]">VAN-01</span>
+              </div>
+
+              <div class="p-2.5 border border-[var(--cad-border)] bg-[var(--cad-paper-sub)] text-[11px]">
+                <div class="font-bold">CREW: TEAM POBLACION-ALPHA</div>
+                <div class="text-[10px] text-[var(--cad-ink-sec)]">ZONE: Purok Calubi, Poblacion, San Jose</div>
+              </div>
+
+              <table class="cad-table">
+                <thead>
+                  <tr>
+                    <th>Loaded Item</th>
+                    <th class="text-right">Qty / Unit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Huawei EG8145V5 ONT</td>
+                    <td class="text-right font-bold">3 units</td>
+                  </tr>
+                  <tr>
+                    <td>1C FTTH Drop Spool</td>
+                    <td class="text-right font-bold">420 m</td>
+                  </tr>
+                  <tr>
+                    <td>SC/APC Fast Connectors</td>
+                    <td class="text-right font-bold">34 pcs</td>
+                  </tr>
+                  <tr>
+                    <td>Drop Wire Tension Clamps</td>
+                    <td class="text-right font-bold">28 pcs</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Subscriber Installation Ticket Wireframe (4 Cols) -->
+            <div class="lg:col-span-4 wf-box p-4 space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('16', this)" class="cad-pin-btn">[16]</button>
+                  <h3 class="font-cad-title font-bold text-xs uppercase">SUBSCRIBER INSTALL TICKET</h3>
+                </div>
+                <span class="text-[10px]">JO-AUR-0894</span>
+              </div>
+
+              <div class="space-y-2 text-[10px]">
+                <div>
+                  <label class="font-bold block">SUBSCRIBER PPPOE ID / NAME</label>
+                  <input type="text" value="PPPOE-AUR-0894 // M. REYES" class="cad-input w-full mt-0.5" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="font-bold block">NAP BOX &amp; PORT</label>
+                    <input type="text" value="NAP-CALUBI-04 : P07" class="cad-input w-full mt-0.5" />
+                  </div>
+                  <div>
+                    <label class="font-bold block">RX OPTICAL POWER</label>
+                    <input type="text" value="-18.42 dBm [PASS]" class="cad-input w-full mt-0.5 font-bold" />
+                  </div>
+                </div>
+                <div>
+                  <label class="font-bold block">BOUND ONT SERIAL / MAC</label>
+                  <input type="text" value="48:57:02:64:B1:09 // HWTC9A814502" class="cad-input w-full mt-0.5" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="font-bold block">DROP FIBER CUT (m)</label>
+                    <input type="text" value="135 m" class="cad-input w-full mt-0.5" />
+                  </div>
+                  <div>
+                    <label class="font-bold block">SC/APC USED</label>
+                    <input type="text" value="2 pcs" class="cad-input w-full mt-0.5" />
+                  </div>
+                </div>
+                <button class="w-full py-2 mt-1 border border-[var(--cad-border)] bg-[var(--cad-ink)] text-[var(--cad-paper)] font-bold uppercase">
+                  [SUBMIT: BIND_ONT_&_DEDUCT_VAN]
+                </button>
+              </div>
+            </div>
+
+            <!-- RMA / Faulty Return Tracker (4 Cols) -->
+            <div class="lg:col-span-4 wf-box p-4 space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-[var(--cad-border)]">
+                <div class="flex items-center gap-2">
+                  <button onclick="inspectPin('17', this)" class="cad-pin-btn">[17]</button>
+                  <h3 class="font-cad-title font-bold text-xs uppercase">RMA / FAULTY RETURN TRACKER</h3>
+                </div>
+                <span class="text-[10px]">WARRANTY</span>
+              </div>
+
+              <div class="space-y-2.5 text-[10px]">
+                <div class="p-2.5 border border-[var(--cad-border)] bg-[var(--cad-paper-sub)]">
+                  <div class="flex justify-between font-bold">
+                    <span>RMA-2026-019</span>
+                    <span>DIST: ARDENT [DC:2]</span>
+                  </div>
+                  <div class="mt-1">UNIT: TP-Link CPE510 (98:DA:C4:3B:88:11)</div>
+                  <div>FAULT: LAN0 PoE surge fault; warranty swap</div>
+                  <div class="mt-1 font-bold">[STATUS: IN_TRANSIT_CEBU_WHSE]</div>
+                </div>
+
+                <div class="p-2.5 border border-dashed border-[var(--cad-border)]">
+                  <div class="flex justify-between font-bold">
+                    <span>RMA-2026-014</span>
+                    <span>DIST: CVS [DC:1]</span>
+                  </div>
+                  <div class="mt-1">UNIT: Huawei EG8145V5 (48:57:02:51:0E:77)</div>
+                  <div>FAULT: PON Tx optical degradation (-8 dBm)</div>
+                  <div class="mt-1 font-bold">[STATUS: CREDIT_MEMO_APPROVED]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SHEET 05: DATABASE ERD & SCHEMA BLUEPRINT                           -->
+        <!-- =================================================================== -->
+        <section id="sheet05" class="cad-sheet hidden space-y-6">
+          <div class="wf-box p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--cad-border)]">
+              <div class="flex items-center gap-2">
+                <button onclick="inspectPin('18', this)" class="cad-pin-btn">[18]</button>
+                <div>
+                  <div class="text-[10px] text-[var(--cad-ink-sec)]">DWG SHEET 05 // RELATIONAL DATA ARCHITECTURE</div>
+                  <h2 class="font-cad-title font-bold text-base uppercase">RELATIONAL DATABASE ERD (10 NORMALIZED TABLES)</h2>
+                </div>
+              </div>
+              <span class="text-[10px] border border-[var(--cad-border)] px-2 py-0.5">3NF // POSTGRESQL / SQLITE COMPATIBLE</span>
+            </div>
+
+            <!-- 10 ERD Entity Cards arranged in 2 Logical Rows of 5 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-[10px]">
+              <!-- 1. purchase_orders -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">1. purchase_orders</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> po_number (VARCHAR)</li>
+                  <li><strong>FK</strong> vendor_code (INT)</li>
+                  <li><strong>FK</strong> distributor_code (INT)</li>
+                  <li>po_date (DATE)</li>
+                  <li>shipping_fee (DECIMAL)</li>
+                  <li>others_fee (DECIMAL)</li>
+                  <li>total_vat_inc (DECIMAL)</li>
+                </ul>
+              </div>
+
+              <!-- 2. po_line_items -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">2. po_line_items</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> line_id (UUID)</li>
+                  <li><strong>FK</strong> po_number</li>
+                  <li><strong>FK</strong> sku_id</li>
+                  <li>item_seq (INT)</li>
+                  <li>qty_ordered (INT)</li>
+                  <li>unit_price (DECIMAL)</li>
+                  <li>line_total (DECIMAL)</li>
+                </ul>
+              </div>
+
+              <!-- 3. vendor_codes -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">3. vendor_codes</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> vendor_code (1..5)</li>
+                  <li>vendor_name (VARCHAR)</li>
+                  <li>is_active (BOOLEAN)</li>
+                  <li class="text-[var(--cad-ink-sec)] pt-1">// 1 = TP-Link</li>
+                </ul>
+              </div>
+
+              <!-- 4. distributor_codes -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">4. distributor_codes</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> dist_code (1..5)</li>
+                  <li>short_name (VARCHAR)</li>
+                  <li>legal_name (VARCHAR)</li>
+                  <li>warehouse_addr (TEXT)</li>
+                  <li class="text-[var(--cad-ink-sec)] pt-1">// 1=CVS, 2=Ardent</li>
+                </ul>
+              </div>
+
+              <!-- 5. inventory_skus -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">5. inventory_skus</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> sku_id (VARCHAR)</li>
+                  <li>asset_class (ENUM)</li>
+                  <li>description (TEXT)</li>
+                  <li>uom (EACH|METER|BOX)</li>
+                  <li>par_threshold (INT)</li>
+                  <li>bin_location (VARCHAR)</li>
+                </ul>
+              </div>
+
+              <!-- 6. serialized_assets -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">6. serialized_assets</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> asset_uuid (UUID)</li>
+                  <li><strong>UK</strong> mac_address (MAC)</li>
+                  <li><strong>UK</strong> device_serial (STR)</li>
+                  <li><strong>FK</strong> po_number, sku_id</li>
+                  <li>custody_state (ENUM)</li>
+                  <li>custody_holder_id</li>
+                </ul>
+              </div>
+
+              <!-- 7. fiber_drums -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">7. fiber_drums</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> drum_id (VARCHAR)</li>
+                  <li><strong>FK</strong> sku_id, po_number</li>
+                  <li>core_count (INT)</li>
+                  <li>initial_meters (INT)</li>
+                  <li>remaining_meters (INT)</li>
+                  <li>yard_location (STR)</li>
+                </ul>
+              </div>
+
+              <!-- 8. van_manifests -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">8. van_manifests</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> manifest_id (UUID)</li>
+                  <li>van_code (VAN-01..N)</li>
+                  <li>lead_technician (STR)</li>
+                  <li>assigned_barangays</li>
+                  <li>drop_meters_bal (INT)</li>
+                  <li>connectors_bal (INT)</li>
+                </ul>
+              </div>
+
+              <!-- 9. subscriber_installs -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">9. subscriber_installs</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> job_order_no (STR)</li>
+                  <li>pppoe_account_id</li>
+                  <li><strong>FK</strong> asset_uuid (ONT)</li>
+                  <li>nap_box_port (STR)</li>
+                  <li>rx_optical_dbm (DEC)</li>
+                  <li>drop_meters_cut (INT)</li>
+                </ul>
+              </div>
+
+              <!-- 10. rma_logs -->
+              <div class="wf-box p-3">
+                <div class="font-bold border-b border-[var(--cad-border)] pb-1 mb-1.5 bg-[var(--cad-paper-sub)] px-1">10. rma_logs</div>
+                <ul class="space-y-0.5">
+                  <li><strong>PK</strong> rma_ticket_no (STR)</li>
+                  <li><strong>FK</strong> asset_uuid</li>
+                  <li><strong>FK</strong> po_number, dist_code</li>
+                  <li>fault_diagnosis (TEXT)</li>
+                  <li>rma_status (ENUM)</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Foreign Key Cardinality Legend -->
+            <div class="cad-vector-layer mt-4 pt-3 border-t border-dashed border-[var(--cad-border-soft)] text-[10px] text-[var(--cad-ink-sec)] flex flex-wrap gap-x-6 gap-y-1">
+              <span>REL-01: purchase_orders (1) ──&lt; po_line_items (N)</span>
+              <span>REL-02: vendor_codes (1) + distributor_codes (1) ──&gt; purchase_orders.po_number</span>
+              <span>REL-03: po_line_items (1) ──&lt; serialized_assets (N) | fiber_drums (N)</span>
+              <span>REL-04: serialized_assets (1) ──&gt; subscriber_installs (1) | rma_logs (0..N)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- OFFICIAL ANSI/ISO CAD ENGINEERING TITLE BLOCK (BOTTOM-RIGHT ANCHOR) -->
+        <!-- =================================================================== -->
+        <div class="flex justify-end pt-2">
+          <div class="wf-box w-full lg:w-[760px] bg-[var(--cad-paper)] text-[10px]">
+            <table class="cad-table">
+              <tr>
+                <td rowspan="3" class="w-36 align-middle text-center p-2">
+                  <div class="font-cad-title font-bold text-sm tracking-wider">JUJIEDSO</div>
+                  <div class="text-[9px] tracking-[0.22em]">CORPORATION</div>
+                  <div class="mt-1.5 pt-1 border-t border-[var(--cad-border-soft)] text-[9px] text-[var(--cad-ink-sec)]">
+                    NOC ENGINEERING
+                  </div>
+                </td>
+                <td colspan="3" class="font-bold">
+                  PROJECT: JUJIEDSO CORP — ISP INVENTORY SYSTEM
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3">
+                  SITE: M. RANILLO ST., PUROK CALUBI, POBLACION, AURORA, ZDS 7020
+                </td>
+              </tr>
+              <tr>
+                <td class="font-bold">DWG NO: JUJ-INV-CAD-001</td>
+                <td>SCALE: NTS | REV: 1.0</td>
+                <td>DATE: 2026-12-03</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- RIGHT-SIDE COLLAPSIBLE 'CAD SPEC INSPECTOR' PANEL                     -->
+    <!-- ===================================================================== -->
+    <aside id="cad-spec-inspector" class="no-print w-full lg:w-80 xl:w-96 border-t lg:border-t-0 lg:border-l border-[var(--cad-border)] bg-[var(--cad-paper)] p-4 shrink-0 flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between pb-2.5 border-b border-[var(--cad-border)]">
+          <div class="flex items-center gap-2">
+            <i data-lucide="crosshair" class="w-4 h-4"></i>
+            <h2 class="font-cad-title font-bold text-xs uppercase tracking-wider">CAD SPEC INSPECTOR</h2>
+          </div>
+          <span id="insp-pin-badge" class="px-2 py-0.5 bg-[var(--cad-ink)] text-[var(--cad-paper)] text-[10px] font-bold">PIN [01]</span>
+        </div>
+
+        <!-- Inspector Dynamic Payload -->
+        <div class="space-y-3 text-[11px]">
+          <div>
+            <div class="text-[10px] text-[var(--cad-ink-sec)] uppercase">COMPONENT / NODE TITLE</div>
+            <div id="insp-title" class="font-cad-title font-bold text-sm mt-0.5">PO &amp; Receipt Ingestion Engine</div>
+          </div>
+
+          <div class="p-2.5 border border-[var(--cad-border-soft)] bg-[var(--cad-paper-sub)]">
+            <div class="text-[10px] text-[var(--cad-ink-sec)] uppercase">SHEET LOCATION &amp; ENTITY</div>
+            <div id="insp-entity" class="font-bold mt-0.5">SHEET 01 / 02 → table: purchase_orders</div>
+          </div>
+
+          <div>
+            <div class="text-[10px] text-[var(--cad-ink-sec)] uppercase">FUNCTIONAL SPECIFICATION</div>
+            <p id="insp-desc" class="text-[11px] leading-relaxed text-[var(--cad-ink)] mt-0.5">
+              Ingests physical or digital distributor receipts (e.g., Ardent Network Inc. PO JUJ-202611-12001) and reconciles line-item quantities, unit prices, shipping, and VAT-INC totals before stock allocation.
+            </p>
+          </div>
+
+          <div>
+            <div class="text-[10px] text-[var(--cad-ink-sec)] uppercase mb-1">FIELD DEFINITIONS &amp; VALIDATION RULES</div>
+            <div id="insp-fields" class="border border-[var(--cad-border-soft)] divide-y divide-[var(--cad-border-soft)] text-[10px]">
+              <div class="p-2"><strong>po_number</strong>: Regex <code>^JUJ-\d{6}-\d{2}\d{3,4}$</code></div>
+              <div class="p-2"><strong>vat_inc_total</strong>: <code>SUM(qty * unit_price) + shipping + others</code></div>
+              <div class="p-2"><strong>receipt_gate</strong>: Blocks warehouse increment until serialized units have MAC &amp; S/N.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Pin Jump Matrix at Bottom of Inspector -->
+      <div class="pt-4 mt-4 border-t border-[var(--cad-border)]">
+        <div class="text-[10px] font-bold uppercase text-[var(--cad-ink-sec)] mb-2">QUICK CALLOUT PIN JUMP [01–18]</div>
+        <div id="pin-jump-grid" class="grid grid-cols-6 gap-1">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- EXPORT SPEC JSON MODAL                                                  -->
+  <!-- ======================================================================= -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="wf-box max-w-2xl w-full p-5 space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-[var(--cad-border)]">
+        <h3 class="font-cad-title font-bold text-sm uppercase">CAD WIREFRAME SPECIFICATION JSON (JUJ-INV-CAD-001)</h3>
+        <button onclick="document.getElementById('export-modal').classList.add('hidden')" class="px-2 py-0.5 border border-[var(--cad-border)] text-xs font-bold">X</button>
+      </div>
+      <textarea id="export-json-textarea" readonly rows="14" class="cad-input w-full text-[10px] leading-relaxed"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="copySpecJSON()" class="px-3 py-1.5 border border-[var(--cad-border)] bg-[var(--cad-ink)] text-[var(--cad-paper)] text-xs font-bold">
+          COPY JSON TO CLIPBOARD
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CAD WORKSTATION JAVASCRIPT LOGIC                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    // 1. CAD CALLOUT PIN SPECIFICATION DATABASE ([01] through [18])
+    const cadSpecs = {
+      '01': {
+        sheet: 'sheet01',
+        title: 'PO & Receipt Ingestion Engine',
+        entity: 'SHEET 01 / 02 → purchase_orders',
+        desc: 'Entry point for ISP procurement. Matches Jujiedso Corporation receipt structure (Date, P.O. number, Vendor/Distributor block, Ship-to Aurora ZDS block, line items, and TOTAL VAT-INC).',
+        fields: [
+          'po_number (PK): JUJ-202611-12001',
+          'vendor_dist: Ardent Network Inc. (Mandaue City, Cebu)',
+          'sample_line: 3x Tapo C246D @ ₱3,080.00 = ₱9,240.00 VAT-INC'
+        ]
+      },
+      '02': {
+        sheet: 'sheet01',
+        title: 'Code Registry & PO Syntax Parser',
+        entity: 'SHEET 01 / 02 → vendor_codes + distributor_codes',
+        desc: 'Enforces deterministic Purchase Order numbering by concatenating year-month, 1-digit Vendor Code, 1-digit Distributor Code, and zero-padded sequence number.',
+        fields: [
+          'Syntax: JUJ-[yyyymm]-[vendorcode][distributorcode]-[order#]',
+          'Vendor Codes: 1 = TP-Link (slots 2–5 extensible)',
+          'Distributor Codes: 1 = CVS, 2 = Ardent (slots 3–5 extensible)'
+        ]
+      },
+      '03': {
+        sheet: 'sheet01',
+        title: '4-Way Polymorphic ISP Asset Router',
+        entity: 'SHEET 01 → inventory_skus.asset_class',
+        desc: 'Classifies received PO line items into four ISP operational schemas so ONTs are serialized by MAC while fiber drums are tracked by meterage.',
+        fields: [
+          'CLASS_01: Serialized CPE (MAC + Device/PON S/N)',
+          'CLASS_02: Metered Fiber Reels (Initial vs Remaining meters)',
+          'CLASS_03/04: Bulk OSP Consumables & Headend NOC Gear'
+        ]
+      },
+      '04': {
+        sheet: 'sheet01',
+        title: 'Aurora Main Warehouse Vault',
+        entity: 'SHEET 01 / 03 → Site: M. Ranillo St., Purok Calubi',
+        desc: 'Central stock custody in Poblacion, Aurora, Zamboanga del Sur (7020). Tracks shelf bins, ESD drawers, and outdoor fiber drum racks.',
+        fields: [
+          'Default Custody State: IN_STOCK',
+          'Valuation Formula: SUM(on_hand_qty * unit_cost_vat_inc)',
+          'Audit Contact: official@jujiedso.com | (+63) 915'
+        ]
+      },
+      '05': {
+        sheet: 'sheet01',
+        title: 'Field Tech Van Custody Transfer',
+        entity: 'SHEET 01 / 04 → van_manifests',
+        desc: 'Transfers accountability of serialized ONUs, drop cable spools, and SC/APC connectors from Aurora Central Warehouse to mobile installation trucks.',
+        fields: [
+          'Custody State Transition: IN_STOCK → TECH_VAN',
+          'Crews: Team Poblacion-Alpha (VAN-01), Team Calubi-Bravo (VAN-02)',
+          'Reconciliation: Daily EOD van balance vs completed Job Orders'
+        ]
+      },
+      '06': {
+        sheet: 'sheet01',
+        title: 'Subscriber ONT & Drop Activation',
+        entity: 'SHEET 01 / 04 → subscriber_installs',
+        desc: 'Links physical network assets to logical ISP subscriber billing records during FTTH installation.',
+        fields: [
+          'Binds: ONT MAC/SN + PPPoE Account + NAP Box Port',
+          'Quality Gate: Logs Optical RX Power (e.g., -18.42 dBm)',
+          'Auto-Deduction: Subtracts exact cut meters from van drop spool'
+        ]
+      },
+      '07': {
+        sheet: 'sheet01',
+        title: 'Low-Stock Auto-PO & RMA Closed Loop',
+        entity: 'SHEET 01 / 04 → rma_logs + reorder_rules',
+        desc: 'Monitors minimum par thresholds on passive OSP consumables and manages warranty returns for defective CPEs.',
+        fields: [
+          'Trigger: current_stock < par_threshold',
+          'Action: Pre-fills new PO using preferred VC/DC pair',
+          'RMA Loop: Tracks defective units returned to Ardent or CVS'
+        ]
+      },
+      '08': {
+        sheet: 'sheet02',
+        title: 'Jujiedso Purchase Order Document Grid',
+        entity: 'SHEET 02 → Left 8-Column Ledger Wireframe',
+        desc: '1:1 structural wireframe of Jujiedso Corporation spreadsheet receipt layout including Ship-To block, line items, Shipping & handling, Others, and TOTAL VAT-INC.',
+        fields: [
+          'Header: JUJIEDSO CORPORATION | Purchase Order',
+          'Sample PO: JUJ-202611-12001 | Date: 11/4/2026',
+          'Line 1: Tapo C246D | Qty: 3 | Unit: ₱3,080.00 | Total: ₱9,240.00'
+        ]
+      },
+      '09': {
+        sheet: 'sheet02',
+        title: 'Vendor & Distributor Code Lookup Matrix',
+        entity: 'SHEET 02 → Right Top Lookup Table',
+        desc: 'Editable 5-slot lookup matrix governing the middle two digits of every Jujiedso PO number.',
+        fields: [
+          'VC=1 (TP-Link) + DC=1 (CVS) → Code segment "11"',
+          'VC=1 (TP-Link) + DC=2 (Ardent) → Code segment "12"',
+          'Extensible slots 2–5 for future vendors (Huawei, ZTE, MikroTik)'
+        ]
+      },
+      '10': {
+        sheet: 'sheet02',
+        title: 'Receive & Serialize Intake Drawer',
+        entity: 'SHEET 02 → Right Bottom Intake Action',
+        desc: 'Operational gatekeeper ensuring every unit in Qty=3 Tapo C246D receives a unique MAC address and Serial Number before entering warehouse stock.',
+        fields: [
+          'Validation: MAC format XX:XX:XX:XX:XX:XX (Unique)',
+          'Batch Size: Dynamically matches line item Qty (3 slots)',
+          'Commit Effect: Inserts 3 rows into serialized_assets'
+        ]
+      },
+      '11': {
+        sheet: 'sheet03',
+        title: 'Class 01: Serialized CPE & Devices Table',
+        entity: 'SHEET 03 → serialized_assets',
+        desc: 'Tracks individual subscriber devices (Tapo cameras, GPON ONTs, Wi-Fi 6 routers, CPE510 radios) across their full lifecycle.',
+        fields: [
+          'Lifecycle States: IN_STOCK | VAN_01 | DEPLOYED | RMA',
+          'Traceability: Links every MAC back to original PO #',
+          'Searchable Keys: MAC Address, PON Serial #, PO #'
+        ]
+      },
+      '12': {
+        sheet: 'sheet03',
+        title: 'Class 02: Metered Fiber Optic Reels',
+        entity: 'SHEET 03 → fiber_drums',
+        desc: 'Tracks continuous FTTH drop and ADSS aerial trunk reels by remaining meterage rather than discrete unit counts.',
+        fields: [
+          'Drum IDs: REEL-AUR-04 (1,000m), REEL-TRK-02 (2,000m)',
+          'LOG CUT Widget: Deducts span/drop cuts in real time',
+          'Alert Threshold: Flags reel when remaining < 20%'
+        ]
+      },
+      '13': {
+        sheet: 'sheet03',
+        title: 'Class 03: Passive & OSP Hardware',
+        entity: 'SHEET 03 → inventory_skus (BULK)',
+        desc: 'High-turnover outside plant consumables stored in Aurora warehouse bins A1–C4 with automated par-level monitoring.',
+        fields: [
+          'Items: 1:8 & 1:16 PLC Splitters, NAP Boxes, SC/APC Connectors',
+          'Par Alert: PAS-NAP-08 (4 < 12) & PAS-CON-SC (45 < 150)',
+          'Bin Mapping: Exact shelf coordinates for fast picking'
+        ]
+      },
+      '14': {
+        sheet: 'sheet03',
+        title: 'Class 04: Headend / NOC Core Gear',
+        entity: 'SHEET 03 → noc_core_assets',
+        desc: 'High-value central office equipment installed at Aurora Main POP (OLTs, CCR Core Routers, 10G SFP+ optics, LiFePO4 battery banks).',
+        fields: [
+          'NOC-OLT-01: 8-Port GPON OLT Chassis (RACK-01-U04)',
+          'NOC-RTR-01: MikroTik CCR2116 Core Router (RACK-01-U02)',
+          'Spares: C++ GPON SFP transceivers in ESD-BIN-01'
+        ]
+      },
+      '15': {
+        sheet: 'sheet04',
+        title: 'Technician Truck Stock Manifest',
+        entity: 'SHEET 04 → van_manifests',
+        desc: 'Mobile inventory ledger assigned to Aurora splicing crews (Team Poblacion-Alpha & Team Calubi-Bravo).',
+        fields: [
+          'Tracks: Loaded ONUs, Drop Cable spool balance, SC/APC pcs',
+          'Preventative Control: Blocks install ticket if van balance = 0'
+        ]
+      },
+      '16': {
+        sheet: 'sheet04',
+        title: 'Subscriber Installation Ticket Form',
+        entity: 'SHEET 04 → subscriber_installs',
+        desc: 'Field technician completion form capturing optical signal quality and hardware binding at the subscriber premises.',
+        fields: [
+          'Fields: PPPoE ID, NAP Box & Port, RX Optical dBm, ONT MAC',
+          'Atomic Transaction: Marks ONT DEPLOYED + deducts van drop meters'
+        ]
+      },
+      '17': {
+        sheet: 'sheet04',
+        title: 'RMA / Faulty Return Tracker',
+        entity: 'SHEET 04 → rma_logs',
+        desc: 'Reverse-logistics workflow tracking defective ONTs/radios back to distributors (Ardent Network Inc. or CVS) for warranty replacement.',
+        fields: [
+          'Links: Ticket # → Defective MAC → Original PO # → Distributor',
+          'Statuses: LOGGED | IN_TRANSIT_CEBU_WHSE | CREDIT_MEMO_APPROVED'
+        ]
+      },
+      '18': {
+        sheet: 'sheet05',
+        title: 'Normalized 10-Table ISP Database ERD',
+        entity: 'SHEET 05 → Relational Schema Blueprint',
+        desc: 'Complete 3NF relational schema connecting procurement receipts, code lookup tables, polymorphic warehouse assets, field vans, subscriber installs, and RMAs.',
+        fields: [
+          'Core Tables: purchase_orders, po_line_items, serialized_assets',
+          'ISP Tables: fiber_drums, van_manifests, subscriber_installs, rma_logs'
+        ]
+      }
+    };
+
+    // 2. VENDOR & DISTRIBUTOR CODE REGISTRY STATE
+    const codeState = {
+      vendors: [
+        { code: 1, name: 'TP-Link' },
+        { code: 2, name: '' },
+        { code: 3, name: '' },
+        { code: 4, name: '' },
+        { code: 5, name: '' }
+      ],
+      distributors: [
+        { code: 1, name: 'CVS', legal: 'CVS', addr1: '789 Hernan Cortes St., Subangdaku,', addr2: 'Mandaue City, Cebu, 6014' },
+        { code: 2, name: 'Ardent', legal: 'Ardent Network Inc.', addr1: 'Lot 3F, Whse. #12, Mandaue North Central,', addr2: 'Cabancaln, Mandaue City, Cebu, 6014' },
+        { code: 3, name: '', legal: 'Distributor Slot 3', addr1: 'Warehouse Address Line 1', addr2: 'City, Province, Zip' },
+        { code: 4, name: '', legal: 'Distributor Slot 4', addr1: 'Warehouse Address Line 1', addr2: 'City, Province, Zip' },
+        { code: 5, name: '', legal: 'Distributor Slot 5', addr1: 'Warehouse Address Line 1', addr2: 'City, Province, Zip' }
+      ],
+      yyyymm: '202611',
+      vc: 1,
+      dc: 2,
+      orderSeq: '001',
+      reel04Remaining: 680
+    };
+
+    // 3. SHEET SWITCHING
+    function switchSheet(sheetId) {
+      document.querySelectorAll('.cad-sheet').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(sheetId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.sheet-tab').forEach(btn => {
+        btn.className = 'sheet-tab px-3 py-1.5 border border-[var(--cad-border-soft)] bg-[var(--cad-paper)] text-[var(--cad-ink)] font-semibold hover:border-[var(--cad-border)] whitespace-nowrap';
+      });
+      const activeTab = document.getElementById(`tab-${sheetId}`);
+      if (activeTab) {
+        activeTab.className = 'sheet-tab px-3 py-1.5 border border-[var(--cad-border)] bg-[var(--cad-ink)] text-[var(--cad-paper)] font-bold whitespace-nowrap';
+      }
+    }
+
+    // 4. CAD LAYER TOGGLES, ZOOM & BLUEPRINT INVERT
+    function toggleLayer(layerName, btnEl) {
+      const cls = `hide-layer-${layerName}`;
+      const isHidden = document.body.classList.toggle(cls);
+      if (isHidden) {
+        btnEl.className = 'px-2 py-1 font-semibold bg-[var(--cad-paper)] text-[var(--cad-ink-muted)] line-through';
+      } else {
+        btnEl.className = 'px-2 py-1 font-bold bg-[var(--cad-ink)] text-[var(--cad-paper)]';
+      }
+    }
+
+    function setCanvasZoom(scale, btnEl) {
+      const wrapper = document.getElementById('cad-zoom-wrapper');
+      wrapper.style.transform = `scale(${scale})`;
+      document.querySelectorAll('.zoom-btn').forEach(b => {
+        b.className = 'zoom-btn px-2 py-1 hover:bg-[var(--cad-paper)]';
+      });
+      btnEl.className = 'zoom-btn px-2 py-1 font-bold bg-[var(--cad-ink)] text-[var(--cad-paper)]';
+    }
+
+    function toggleBlueprintInvert() {
+      document.body.classList.toggle('blueprint-invert');
+    }
+
+    function toggleInspector() {
+      const panel = document.getElementById('cad-spec-inspector');
+      panel.classList.toggle('hidden');
+    }
+
+    // 5. CALLOUT PIN INSPECTOR
+    function inspectPin(pinId, triggerEl) {
+      const spec = cadSpecs[pinId];
+      if (!spec) return;
+
+      // Switch to the pin's sheet if currently viewing another sheet
+      switchSheet(spec.sheet);
+
+      document.querySelectorAll('.cad-pin-btn').forEach(p => p.classList.remove('active-pin'));
+      document.querySelectorAll('.cad-pin-btn').forEach(p => {
+        if (p.textContent.trim() === `[${pinId}]`) p.classList.add('active-pin');
+      });
+
+      document.getElementById('insp-pin-badge').textContent = `PIN [${pinId}]`;
+      document.getElementById('insp-title').textContent = spec.title;
+      document.getElementById('insp-entity').textContent = spec.entity;
+      document.getElementById('insp-desc').textContent = spec.desc;
+
+      const fieldsContainer = document.getElementById('insp-fields');
+      fieldsContainer.innerHTML = spec.fields.map(f => `<div class="p-2">${f}</div>`).join('');
+    }
+
+    function renderPinJumpGrid() {
+      const grid = document.getElementById('pin-jump-grid');
+      grid.innerHTML = Object.keys(cadSpecs).map(pin => `
+        <button onclick="inspectPin('${pin}', this)" class="py-1 border border-[var(--cad-border-soft)] hover:border-[var(--cad-border)] hover:bg-[var(--cad-paper-sub)] text-[10px] font-bold">
+          [${pin}]
+        </button>
+      `).join('');
+    }
+
+    // 6. PO SYNTAX ENGINE & CODE MATRIX SYNC (SHEET 01 & SHEET 02)
+    function renderCodeMatrices() {
+      const tbody = document.getElementById('s2-code-matrix-tbody');
+      tbody.innerHTML = '';
+
+      for (let i = 0; i < 5; i++) {
+        const v = codeState.vendors[i];
+        const d = codeState.distributors[i];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="text-center font-bold bg-[var(--cad-paper-sub)]">${v.code}</td>
+          <td>
+            <input type="text" value="${v.name}" placeholder="—"
+              onchange="updateCodeSlot('vendor', ${i}, this.value)"
+              class="w-full bg-transparent text-[11px] focus:outline-none" />
+          </td>
+          <td class="text-center font-bold bg-[var(--cad-paper-sub)]">${d.code}</td>
+          <td>
+            <input type="text" value="${d.name}" placeholder="—"
+              onchange="updateCodeSlot('distributor', ${i}, this.value)"
+              class="w-full bg-transparent text-[11px] focus:outline-none" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const vOptions = codeState.vendors
+        .filter(v => v.name.trim() !== '')
+        .map(v => `<option value="${v.code}" ${v.code === codeState.vc ? 'selected' : ''}>${v.code} = ${v.name}</option>`)
+        .join('');
+
+      const dOptions = codeState.distributors
+        .filter(d => d.name.trim() !== '')
+        .map(d => `<option value="${d.code}" ${d.code === codeState.dc ? 'selected' : ''}>${d.code} = ${d.name}</option>`)
+        .join('');
+
+      ['s1-vc', 's2-vc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = vOptions;
+      });
+      ['s1-dc', 's2-dc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = dOptions;
+      });
+    }
+
+    function updateCodeSlot(type, idx, val) {
+      if (type === 'vendor') {
+        codeState.vendors[idx].name = val.trim();
+      } else {
+        codeState.distributors[idx].name = val.trim();
+        codeState.distributors[idx].legal = val.trim() === 'Ardent' ? 'Ardent Network Inc.' : val.trim();
+      }
+      renderCodeMatrices();
+      syncPOBuilders('s2');
+    }
+
+    function syncPOBuilders(source) {
+      if (source === 's1') {
+        codeState.yyyymm = document.getElementById('s1-ym').value.trim() || '202611';
+        codeState.vc = parseInt(document.getElementById('s1-vc').value, 10) || 1;
+        codeState.dc = parseInt(document.getElementById('s1-dc').value, 10) || 2;
+        codeState.orderSeq = (document.getElementById('s1-ord').value.trim() || '001').padStart(3, '0');
+      } else {
+        codeState.vc = parseInt(document.getElementById('s2-vc').value, 10) || 1;
+        codeState.dc = parseInt(document.getElementById('s2-dc').value, 10) || 2;
+      }
+
+      document.getElementById('s1-vc').value = codeState.vc;
+      document.getElementById('s1-dc').value = codeState.dc;
+      document.getElementById('s2-vc').value = codeState.vc;
+      document.getElementById('s2-dc').value = codeState.dc;
+
+      const poStr = `JUJ-${codeState.yyyymm}-${codeState.vc}${codeState.dc}${codeState.orderSeq}`;
+      document.getElementById('s1-po-out').textContent = poStr;
+      document.getElementById('s2-receipt-po').textContent = poStr;
+
+      const distObj = codeState.distributors.find(d => d.code === codeState.dc) || codeState.distributors[1];
+      document.getElementById('s2-dist-name').textContent = distObj.legal || distObj.name;
+      document.getElementById('s2-dist-addr1').textContent = distObj.addr1;
+      document.getElementById('s2-dist-addr2').textContent = distObj.addr2;
+    }
+
+    function simulateCADCommit() {
+      const fb = document.getElementById('s2-commit-feedback');
+      fb.classList.remove('hidden');
+    }
+
+    // 7. SHEET 03 LOG CUT CALCULATOR
+    function logWireframeCableCut() {
+      const cutVal = parseInt(document.getElementById('s3-cut-input').value, 10) || 0;
+      if (cutVal <= 0) return;
+      codeState.reel04Remaining = Math.max(0, codeState.reel04Remaining - cutVal);
+      const pct = Math.round((codeState.reel04Remaining / 1000) * 100);
+      document.getElementById('reel-04-label').textContent = `${codeState.reel04Remaining}m / 1000m`;
+      document.getElementById('reel-04-bar').style.width = `${pct}%`;
+    }
+
+    // 8. EXPORT SPEC JSON
+    function openExportModal() {
+      const payload = {
+        drawing_id: 'JUJ-INV-CAD-001',
+        organization: 'JUJIEDSO CORPORATION',
+        site: 'M. Ranillo St., Purok Calubi, Poblacion, Aurora, Zamboanga del Sur, 7020',
+        po_syntax_rule: 'JUJ-[yyyymm]-[vendorcode][distributorcode]-[order#]',
+        active_po_sample: document.getElementById('s1-po-out').textContent,
+        vendor_codes: codeState.vendors.filter(v => v.name),
+        distributor_codes: codeState.distributors.filter(d => d.name),
+        callout_specifications: cadSpecs
+      };
+      document.getElementById('export-json-textarea').value = JSON.stringify(payload, null, 2);
+      document.getElementById('export-modal').classList.remove('hidden');
+    }
+
+    function copySpecJSON() {
+      const ta = document.getElementById('export-json-textarea');
+      ta.select();
+      document.execCommand('copy');
+    }
+
+    // INITIALIZE
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCodeMatrices();
+      syncPOBuilders('s1');
+      renderPinJumpGrid();
+      inspectPin('01');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
